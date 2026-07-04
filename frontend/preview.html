@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FoodDash — Live Preview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0a0a14;
+      color: #f0f0f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ====== PREVIEW BAR ====== */
+    .preview-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 9999;
+      height: 52px;
+      background: rgba(15,15,26,0.97);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,107,53,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      gap: 16px;
+    }
+
+    .bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,107,53,0.12);
+      border: 1px solid rgba(255,107,53,0.35);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ff6b35;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      background: #ff6b35;
+      border-radius: 50%;
+      animation: pulse-dot 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    .bar-title {
+      font-size: 15px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ff6b35, #e94560);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .bar-url {
+      font-size: 12px;
+      color: #6a6a80;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 6px;
+      padding: 4px 10px;
+      display: none;
+    }
+
+    @media(min-width: 600px) { .bar-url { display: block; } }
+
+    .bar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-fullscreen {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      background: linear-gradient(135deg, #ff6b35, #e94560);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-fullscreen:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(255,107,53,0.4);
+    }
+
+    .btn-refresh {
+      width: 34px;
+      height: 34px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      color: #a0a0b8;
+    }
+
+    .btn-refresh:hover {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+
+    /* ====== SPLASH SCREEN ====== */
+    .splash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at 60% 40%, rgba(255,107,53,0.18) 0%, transparent 60%),
+                  radial-gradient(ellipse at 20% 70%, rgba(233,69,96,0.12) 0%, transparent 50%),
+                  #0a0a14;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    .splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .splash-icon {
+      width: 90px;
+      height: 90px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #ff6b35, #e94560);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+      box-shadow: 0 0 60px rgba(255,107,53,0.4);
+      animation: float-icon 3s ease-in-out infinite;
+    }
+
+    @keyframes float-icon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .splash-title {
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: -2px;
+    }
+
+    .splash-title span {
+      background: linear-gradient(135deg, #ff6b35, #e94560);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .splash-subtitle {
+      font-size: 16px;
+      color: #6a6a80;
+      text-align: center;
+      max-width: 360px;
+    }
+
+    .btn-launch {
+      padding: 16px 48px;
+      background: linear-gradient(135deg, #ff6b35, #e94560);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 8px 32px rgba(255,107,53,0.4);
+      animation: glow 2s ease-in-out infinite;
+    }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 8px 32px rgba(255,107,53,0.4); }
+      50% { box-shadow: 0 8px 48px rgba(255,107,53,0.7); }
+    }
+
+    .btn-launch:hover {
+      transform: translateY(-3px) scale(1.04);
+    }
+
+    .splash-features {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .feature-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 999px;
+      font-size: 13px;
+      color: #a0a0b8;
+    }
+
+    .feature-pill img {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* ====== IFRAME ====== */
+    .preview-frame-wrapper {
+      flex: 1;
+      margin-top: 52px;
+      display: flex;
+    }
+
+    #siteFrame {
+      width: 100%;
+      height: calc(100vh - 52px);
+      border: none;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="preview-bar">
+    <div class="bar-left">
+      <div class="live-badge">
+        <div class="live-dot"></div>
+        Live
+      </div>
+      <span class="bar-title">FoodDash Preview</span>
+      <span class="bar-url">localhost:8000/index.html</span>
+    </div>
+    <div class="bar-right">
+      <button class="btn-refresh" id="refreshBtn" title="Refresh">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+      </button>
+      <a href="index.html" target="_blank" class="btn-fullscreen">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+        </svg>
+        Open Full Screen
+      </a>
+    </div>
+  </div>
+
+  <!-- SPLASH SCREEN -->
+  <div class="splash" id="splash">
+    <div class="splash-logo">
+      <div class="splash-icon">
+        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=100&q=80" style="width:100%;height:100%;border-radius:24px;object-fit:cover;" alt="logo" />
+      </div>
+      <div class="splash-title">Food<span>Dash</span></div>
+    </div>
+    <p class="splash-subtitle">Browse top restaurants near you, explore menus, and place your order — all in one place.</p>
+    <div class="splash-features">
+      <div class="feature-pill">
+        <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=100&q=80" alt="pizza" />
+        Live Menu
+      </div>
+      <div class="feature-pill">
+        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=100&q=80" alt="burger" />
+        Add to Cart
+      </div>
+      <div class="feature-pill">
+        <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=100&q=80" alt="sushi" />
+        Book & Order
+      </div>
+    </div>
+    <button class="btn-launch" id="launchBtn">🚀 Launch Preview</button>
+  </div>
+
+  <!-- IFRAME -->
+  <div class="preview-frame-wrapper">
+    <iframe id="siteFrame" src="" title="FoodDash Website Preview"></iframe>
+  </div>
+
+  <script>
+    const launchBtn = document.getElementById('launchBtn');
+    const splash = document.getElementById('splash');
+    const frame = document.getElementById('siteFrame');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    launchBtn.addEventListener('click', () => {
+      frame.src = 'index.html';
+      frame.style.display = 'block';
+      splash.classList.add('hidden');
+    });
+
+    refreshBtn.addEventListener('click', () => {
+      if (frame.src) {
+        frame.src = frame.src;
+      }
+    });
+  </script>
+</body>
+</html>
